@@ -117,7 +117,6 @@ def calculateResults(student):
     # Determines the student's grade based on their overall percentage.
     if percentage >= 70:
         grade = "A"
-
     elif percentage >= 60:
         grade = "B"
 
@@ -616,7 +615,7 @@ root.title("Student Manager")
 root.geometry("950x650")
 
 # Sets the background colour.
-root.configure(bg="#171B2C")
+root.configure(bg="#17282C")
 
 # Prevents the window from being resized.
 root.resizable(False, False)
@@ -631,7 +630,7 @@ title_label = tk.Label(
     root,
     text="STUDENT MANAGER",
     font=("Arial", 25, "bold"),
-    bg="#171B2C",
+    bg="#17282C",
     fg="white"
 )
 
@@ -643,8 +642,8 @@ subtitle_label = tk.Label(
     root,
     text="Manage and analyse student academic records",
     font=("Arial", 11),
-    bg="#171B2C",
-    fg="#AAB2CE"
+    bg="#17282C",
+    fg="#AAC0CE"
 )
 subtitle_label.pack(pady=5)
 
@@ -655,7 +654,7 @@ subtitle_label.pack(pady=5)
 # Creates a frame to hold the menu buttons and output area.
 main_frame = tk.Frame(
     root,
-    bg="#171B2C"
+    bg="#17282C"
 )
 main_frame.pack(fill="both", expand=True, padx=20, pady=15)
 
@@ -666,7 +665,7 @@ main_frame.pack(fill="both", expand=True, padx=20, pady=15)
 # Creates a frame for the menu buttons.
 menu_frame = tk.Frame(
     main_frame,
-    bg="#252C42",
+    bg="#253D42",
     width=260
 )
 menu_frame.pack(side="left", fill="y", padx=10)
@@ -680,7 +679,7 @@ menu_title = tk.Label(
     menu_frame,
     text="MAIN MENU",
     font=("Arial", 15, "bold"),
-    bg="#252C42",
+    bg="#253D42",
     fg="white"
 )
 menu_title.pack(pady=15)
@@ -707,7 +706,7 @@ for text, command in menu_options:
         menu_frame,
         text=text,
         font=("Arial", 10, "bold"),
-        bg="#514A80",
+        bg="#4A7880",
         fg="white",
         width=27,
         relief="flat",
@@ -723,7 +722,7 @@ for text, command in menu_options:
 # Creates a frame for displaying student information.
 output_frame = tk.Frame(
     main_frame,
-    bg="#252C42"
+    bg="#253D42"
 )
 output_frame.pack(side="right", fill="both", expand=True, padx=10)
 
@@ -733,11 +732,10 @@ output_title = tk.Label(
     output_frame,
     text="STUDENT RECORDS",
     font=("Arial", 14, "bold"),
-    bg="#252C42",
+    bg="#253D42",
     fg="white"
 )
 output_title.pack(pady=10)
-
 
 # Creates a scrollbar for the student records.
 scrollbar = tk.Scrollbar(output_frame)
@@ -747,7 +745,7 @@ scrollbar.pack(side="right", fill="y")
 output_box = tk.Text(
     output_frame,
     font=("Consolas", 10),
-    bg="#171B2C",
+    bg="#132023",
     fg="white",
     wrap="word",
     yscrollcommand=scrollbar.set,
@@ -761,10 +759,8 @@ output_box.pack(
     padx=10,
     pady=10
 )
-
 # Connects the scrollbar to the output text box.
 scrollbar.config(command=output_box.yview)
-
 
 # ---------
 # QUIT BUTTON
@@ -775,7 +771,7 @@ quit_button = tk.Button(
     root,
     text="QUIT",
     font=("Arial", 11, "bold"),
-    bg="#A34655",
+    bg="#356062",
     fg="white",
     width=15,
     relief="flat",

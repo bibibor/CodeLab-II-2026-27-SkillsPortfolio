@@ -4,7 +4,6 @@ import tkinter as tk
 # Imports the random library to select a random joke.
 import random
 
-
 # ------------------
 # CREATE THE MAIN WINDOW
 # ------------------------
@@ -19,11 +18,10 @@ root.title("Joke-Telling Assistant")
 root.geometry("500x450")
 
 # Sets the background colour of the window to purple.
-root.configure(bg="#2B172C")
+root.configure(bg="#2C1717")
 
 # Prevents the user from resizing the window.
 root.resizable(False, False)
-
 
 # ------------
 # GLOBAL VARIABLES
@@ -74,18 +72,15 @@ def loadJokes():
             if line:
                 jokes.append(line)
 
-# -----------------------------
+# ---------------------------
 # SELECT AND DISPLAY A RANDOM JOKE
 # ----------------------------------
 
 def tellJoke():
-
     # Allows the function to modify the global joke variables.
     global current_joke, setup, punchline
-
     # Checks whether the joke list contains any jokes.
     if len(jokes) == 0:
-
         # Displays an error message if no jokes are available.
         setup_label.config(
             text="No jokes found in the text file!"
@@ -144,7 +139,6 @@ def showPunchline():
             text=punchline
         )
 
-
 # --------------------------
 # DISPLAY THE NEXT RANDOM JOKE
 # ------------------------------
@@ -153,7 +147,6 @@ def nextJoke():
 
     # Selects and displays another random joke.
     tellJoke()
-
 
 # --------------------
 # CREATE THE GUI ELEMENTS
@@ -164,7 +157,7 @@ title_label = tk.Label(
     root,
     text="JOKE BOT: Alexa",
     font=("Arial", 26, "bold"),
-    bg="#2B172C",
+    bg="#2C1717",
     fg="white"
 )
 title_label.pack(pady=20)
@@ -175,11 +168,10 @@ subtitle_label = tk.Label(
     root,
     text="Your personal joke-telling assistant, Alexa!",
     font=("Arial", 11),
-    bg="#2B172C",
+    bg="#2C1717",
     fg="#CEAAAA"
 )
 subtitle_label.pack(pady=5)
-
 
 # ---------------
 # JOKE SETUP DISPLAY
@@ -190,14 +182,13 @@ setup_label = tk.Label(
     root,
     text="Click the button below to hear a joke!",
     font=("Arial", 14, "bold"),
-    bg="#3C2542",
+    bg="#422525",
     fg="white",
     wraplength=400,
     width=35,
     height=4
 )
 setup_label.pack(pady=20)
-
 
 # --------------
 # PUNCHLINE DISPLAY
@@ -209,12 +200,11 @@ punchline_label = tk.Label(
     root,
     text="",
     font=("Arial", 12),
-    bg="#2B172C",
-    fg="#D67070",
+    bg="#2C1717",
+    fg="#CD70D6",
     wraplength=400
 )
 punchline_label.pack(pady=10)
-
 
 # ----------------
 # TELL A JOKE BUTTON
@@ -225,14 +215,13 @@ joke_button = tk.Button(
     root,
     text="Alexa tell me a Joke",
     font=("Arial", 12, "bold"),
-    bg="#9855B2",
+    bg="#B25555",
     fg="white",
     width=25,
     relief="flat",
     command=tellJoke
 )
 joke_button.pack(pady=10)
-
 
 # ------------------
 # SHOW PUNCHLINE BUTTON
@@ -243,7 +232,7 @@ punchline_button = tk.Button(
     root,
     text="Show Punchline",
     font=("Arial", 11),
-    bg="#514A80",
+    bg="#805B4A",
     fg="white",
     width=20,
     relief="flat",
@@ -261,31 +250,13 @@ next_button = tk.Button(
     root,
     text="Next Joke",
     font=("Arial", 11),
-    bg="#344455",
+    bg="#535534",
     fg="white",
     width=20,
     relief="flat",
     command=nextJoke
 )
 next_button.pack(pady=5)
-
-# ---------
-# QUIT BUTTON
-# -------------
-
-# Creates a button that closes the application.
-quit_button = tk.Button(
-    root,
-    text="Quit",
-    font=("Arial", 10),
-    bg="#343B55",
-    fg="white",
-    width=15,
-    relief="flat",
-    command=root.destroy
-)
-quit_button.pack(pady=15)
-
 
 # ----------------
 # RUN THE APPLICATION

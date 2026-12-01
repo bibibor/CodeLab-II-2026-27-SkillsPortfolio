@@ -319,7 +319,6 @@ def isCorrect():
             answer_entry.delete(0, tk.END)
             # Returns the cursor to the answer field.
             answer_entry.focus()
-
         else:
 
             # Informs the user that both attempts were incorrect
@@ -328,10 +327,8 @@ def isCorrect():
                 text=f"Incorrect! The answer was {answer}.",
                 fg="#FF7777"
             )
-
             # Wait 1200 milliseconds before moving to the next question.
             root.after(1200, nextQuestion)
-
 
 #--------------------------
 # NEXT QUESTION
