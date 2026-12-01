@@ -1,0 +1,799 @@
+# Imports tkinter to create the graphical user interface.
+import tkinter as tk
+
+# Imports messagebox and simpledialog for popups and user input.
+from tkinter import messagebox, simpledialog
+
+# Imports os to locate the studentMarks.txt file.
+import os
+
+# ------------
+# GLOBAL VARIABLES
+# ------------------
+
+# Creates an empty list to store all student records.
+students = []
+
+# -----------
+# FILE LOCATION
+# ---------------
+
+# Finds the folder containing this Python program.
+script_directory = os.path.dirname(os.path.abspath(__file__))
+
+# Locates the A1Resources folder and studentMarks.txt file.
+file_path = os.path.join(
+    script_directory,
+    "A1Resources",
+    "studentMarks.txt"
+)
+
+# ----------------
+# LOAD STUDENT RECORDS
+# -----------------------
+
+def loadStudents():
+    global students
+    # Clears the existing student list before loading the file.
+    students = []
+    try:
+        # Opens the student marks file in read mode.
+        with open(file_path, "r", encoding="utf-8") as file:
+            # Reads the first line containing the number of students.
+            number_of_students = int(file.readline().strip())
+            # Reads each student's information from the remaining lines.
+            for line in file:
+                # Removes unnecessary spaces and newline characters.
+                line = line.strip()
+                # Ignores empty lines.
+                if line:
+                    # Separates the student's information using commas.
+                    data = line.split(",")
+                    # Stores the student information in a dictionary.
+                    student = {
+                        "code": data[0],
+                        "name": data[1],
+                        "mark1": int(data[2]),
+                        "mark2": int(data[3]),
+                        "mark3": int(data[4]),
+                        "exam": int(data[5])
+                    }
+                    # Adds the student records to the list.
+                    students.append(student)
+
+    except FileNotFoundError:
+        # Displays an error if the text file cannot be found.
+        messagebox.showerror(
+            "File Error",
+            "studentMarks.txt could not be found.\n"
+            "Please check your A1Resources folder."
+        )
+
+    except (ValueError, IndexError):
+        # Displays an error if the file contains invalid information.
+        messagebox.showerror(
+            "File Error",
+            "The student marks file contains invalid data."
+        )
+
+# -----------------
+# SAVE STUDENT RECORDS
+# ----------------------
+
+def saveStudents():
+    # Opens the student marks file in write mode.
+    # This replaces the old information with the updated records.
+    with open(file_path, "w", encoding="utf-8") as file:
+        # Write the total number of students on the first line.
+        file.write(str(len(students)) + "\n")
+        # Loop through every student in the list.
+        for student in students:
+            # Combine the student's information into one comma-separated line.
+            line = (
+                f"{student['code']},"
+                f"{student['name']},"
+                f"{student['mark1']},"
+                f"{student['mark2']},"
+                f"{student['mark3']},"
+                f"{student['exam']}\n"
+            )
+            # Writes the student's information into the text file.
+            file.write(line)
+
+# ----------------------
+# CALCULATE STUDENT RESULTS
+# ---------------------------
+def calculateResults(student):
+    # Calculates the total amount of marks for the courses.
+    coursework = (
+        student["mark1"] +
+        student["mark2"] +
+        student["mark3"]
+    )
+    # Adds the examination mark to the coursework total.
+    total = coursework + student["exam"]
+    # Calculates the overall percentage out of 160 marks.
+    percentage = (total / 160) * 100
+    # Determines the student's grade based on their overall percentage.
+    if percentage >= 70:
+        grade = "A"
+
+    elif percentage >= 60:
+        grade = "B"
+
+    elif percentage >= 50:
+        grade = "C"
+
+    elif percentage >= 40:
+        grade = "D"
+
+    else:
+        grade = "F"
+    # Returns the calculated coursework, total, percentage and grade.
+    return coursework, total, percentage, grade
+
+# -----------------------
+# DISPLAY ONE STUDENT RECORD
+# ----------------------------
+
+def displayStudent(student):
+    # Calculates each student's results.
+    coursework, total, percentage, grade = calculateResults(student)
+    # Formats each student's information for display.
+    result = (
+        f"Student Name: {student['name']}\n"
+        f"Student Number: {student['code']}\n"
+        f"Coursework Mark: {coursework} / 60\n"
+        f"Examination Mark: {student['exam']} / 100\n"
+        f"Total Mark: {total} / 160\n"
+        f"Overall Percentage: {percentage:.2f}%\n"
+        f"Grade: {grade}\n"
+        f"{'-' * 45}\n"
+    )
+    # Returns the formatted student information
+    return result
+
+# -------------------------
+# DISPLAY INFORMATION IN THE GUI
+# --------------------------------
+
+def displayOutput(text):
+    # Enables the output box so that information can be inserted.
+    output_box.config(state="normal")
+    # Removes any previous information from the output box.
+    output_box.delete("1.0", tk.END)
+    # Inserts the newly gathered information into the output box.
+    output_box.insert(tk.END, text)
+    # Disables editing so that users cannot change displayed records.
+    output_box.config(state="disabled")
+
+# ---------------------
+# VIEW ALL STUDENT RECORDS
+# --------------------------
+
+def viewAllStudents():
+    # Checks whether any student records are available.
+    if len(students) == 0:
+        displayOutput("No student records available.")
+        return
+    # Creates an empty string to store the displayed information.
+    result = "ALL STUDENT RECORDS\n"
+    result += "=" * 45 + "\n\n"
+    # Stores the total of all student percentages.
+    total_percentage = 0
+    # Loops through every student record.
+    for student in students:
+        # Adds the student's information to the result.
+        result += displayStudent(student)
+        # Calculates and adds their percentage to the class total.
+        coursework, total, percentage, grade = calculateResults(student)
+        total_percentage += percentage
+    # Calculates the average percentage for the class.
+    average = total_percentage / len(students)
+    # Adds the class summary to the output.
+    result += "\nCLASS SUMMARY\n"
+    result += "=" * 45 + "\n"
+    result += f"Number of Students: {len(students)}\n"
+    result += f"Class Average: {average:.2f}%\n"
+    # Displays all student records and the class summary.
+    displayOutput(result)
+
+# --------------
+# FINDING STUDENTS
+# -----------------
+
+def findStudent():
+    # Asks the user to enter a student name or student number.
+    search = simpledialog.askstring(
+        "Find Student",
+        "Enter student name or student number:"
+    )
+    # Stops if the user cancels the input.
+    if search is None:
+        return
+    # Removes unnecessary spaces from the search.
+    search = search.strip().lower()
+    # Searches for a matching student name or student number.
+    for student in students:
+        if (
+            search == student["code"].lower()
+            or search == student["name"].lower()
+        ):
+            # Displays the matching student's record.
+            displayOutput(
+                "INDIVIDUAL STUDENT RECORD\n"
+                + "=" * 45 + "\n\n"
+                + displayStudent(student)
+            )
+            return
+    # Displays a message if no matching student was found.
+    displayOutput("No student found with that name or number.")
+
+
+# --------------------------------------
+# SHOWS STUDENTS WITH THE HIGHEST TOTAL SCORE
+# --------------------------------------------
+
+def highestStudent():
+    # Checks whether student records are available or not.
+    if len(students) == 0:
+        displayOutput("No student records available.")
+        return
+    # Finds the student with the highest total mark.
+    highest = max(
+        students,
+        key=lambda student: calculateResults(student)[1]
+    )
+    # Displays the student's record.
+    displayOutput(
+        "STUDENT WITH HIGHEST OVERALL MARK\n"
+        + "=" * 45 + "\n\n"
+        + displayStudent(highest)
+    )
+
+
+# --------------------------------
+# SHOW STUDENT WITH LOWEST TOTAL SCORE
+# -------------------------------------
+
+def lowestStudent():
+    # Checks whether student records are available.
+    if len(students) == 0:
+        displayOutput("No student records available.")
+        return
+    # Finds the student with the lowest total mark.
+    lowest = min(
+        students,
+        key=lambda student: calculateResults(student)[1]
+    )
+    # Displays the student's record.
+    displayOutput(
+        "STUDENT WITH LOWEST OVERALL MARK\n"
+        + "=" * 45 + "\n\n"
+        + displayStudent(lowest)
+    )
+
+# -----------------
+# SORT STUDENT RECORDS
+# ---------------------
+
+def sortStudents():
+    # Asks the user which sorting order they prefer.
+    order = simpledialog.askstring(
+        "Sort Students",
+        "Enter A for ascending or D for descending:"
+    )
+    # Stops if the user cancels.
+    if order is None:
+        return
+    # Converts the input to uppercase.
+    order = order.upper().strip()
+    # Checks whether the selected sorting order is valid.
+    if order not in ["A", "D"]:
+
+        messagebox.showerror(
+            "Invalid Selection",
+            "Please enter A or D."
+        )
+        return
+    # Sorts the student list using their overall total mark.
+    students.sort(
+        key=lambda student: calculateResults(student)[1],
+        reverse=(order == "D")
+    )
+
+    # Creates a heading for the sorted records.
+    result = "SORTED STUDENT RECORDS\n"
+    result += "=" * 45 + "\n\n"
+
+    # Stores the total of all student percentages.
+    total_percentage = 0
+
+    # Displays every student in the new sorting order.
+    for student in students:
+
+        result += displayStudent(student)
+
+        coursework, total, percentage, grade = calculateResults(student)
+        total_percentage += percentage
+
+    # Calculates the class average.
+    if len(students) > 0:
+        average = total_percentage / len(students)
+    else:
+        average = 0
+
+    # Displays the class summary.
+    result += "\nCLASS SUMMARY\n"
+    result += "=" * 45 + "\n"
+    result += f"Number of Students: {len(students)}\n"
+    result += f"Class Average: {average:.2f}%\n"
+
+    # Displays the sorted records.
+    displayOutput(result)
+
+
+# --------------------
+# ADD A NEW STUDENT RECORD
+# --------------------------
+
+def addStudent():
+    # Asks the user to enter a student number.
+    code = simpledialog.askstring(
+        "Add Student",
+        "Enter student number (1000-9999):"
+    )
+    # Stops if the user cancels.
+    if code is None:
+        return
+    # Checks whether the student number contains four digits.
+    if not code.isdigit() or not 1000 <= int(code) <= 9999:
+        messagebox.showerror(
+            "Invalid Number",
+            "Student number must be between 1000 and 9999."
+        )
+        return
+    # Checks whether the student number already exists.
+    for student in students:
+        if student["code"] == code:
+            messagebox.showerror(
+                "Duplicate Student",
+                "This student number already exists."
+            )
+            return
+    # Asks for the student's name.
+    name = simpledialog.askstring(
+        "Add Student",
+        "Enter student name:"
+    )
+    # Stops if the user cancels.
+    if name is None:
+        return
+    # Removes unnecessary spaces.
+    name = name.strip()
+    # Checks that the name is not empty or contains commas.
+    if not name or "," in name:
+        messagebox.showerror(
+            "Invalid Name",
+            "Please enter a valid name without commas."
+        )
+        return
+    # Asks for the first coursework mark.
+    mark1 = simpledialog.askinteger(
+        "Add Student",
+        "Enter coursework mark 1 (0-20):",
+        minvalue=0,
+        maxvalue=20
+    )
+    if mark1 is None:
+        return
+
+    # Asks for the second coursework mark.
+    mark2 = simpledialog.askinteger(
+        "Add Student",
+        "Enter coursework mark 2 (0-20):",
+        minvalue=0,
+        maxvalue=20
+    )
+
+    if mark2 is None:
+        return
+
+    # Asks for the third coursework mark.
+    mark3 = simpledialog.askinteger(
+        "Add Student",
+        "Enter coursework mark 3 (0-20):",
+        minvalue=0,
+        maxvalue=20
+    )
+
+    if mark3 is None:
+        return
+
+    # Asks for the examination mark.
+    exam = simpledialog.askinteger(
+        "Add Student",
+        "Enter examination mark (0-100):",
+        minvalue=0,
+        maxvalue=100
+    )
+    if exam is None:
+        return
+
+    # Creates a dictionary containing the new student's information.
+    new_student = {
+        "code": code,
+        "name": name,
+        "mark1": mark1,
+        "mark2": mark2,
+        "mark3": mark3,
+        "exam": exam
+    }
+
+    # Adds the new student to the student list.
+    students.append(new_student)
+
+    # Saves the updated student list to the text file.
+    saveStudents()
+
+    # Informs the user that the record was added successfully.
+    messagebox.showinfo(
+        "Success",
+        "Student record added successfully!"
+    )
+
+    # Refreshes the displayed student records.
+    viewAllStudents()
+
+
+# -------------------
+# DELETE A STUDENT RECORD
+# -------------------------
+
+def deleteStudent():
+    # Asks the user for the student's name or number.
+    search = simpledialog.askstring(
+        "Delete Student",
+        "Enter student name or student number:"
+    )
+    # Stops if the user cancels.
+    if search is None:
+        return
+    # Removes unnecessary spaces.
+    search = search.strip().lower()
+
+    # Searches for the student in the list.
+    for student in students:
+        if (
+            search == student["code"].lower()
+            or search == student["name"].lower()
+        ):
+
+            # Asks the user to confirm the deletion.
+            confirm = messagebox.askyesno(
+                "Confirm Deletion",
+                f"Are you sure you want to delete {student['name']}?"
+            )
+
+            # Deletes the student only if the user confirms.
+            if confirm:
+
+                students.remove(student)
+
+                # Saves the updated records to the text file.
+                saveStudents()
+
+                messagebox.showinfo(
+                    "Success",
+                    "Student record deleted successfully!"
+                )
+
+                # Refreshes the displayed records.
+                viewAllStudents()
+
+            return
+
+    # Displays a message if the student cannot be found.
+    messagebox.showerror(
+        "Not Found",
+        "Student record could not be found."
+    )
+
+# -------------------
+# UPDATE A STUDENT RECORD
+# -----------------------
+
+def updateStudent():
+    # Asks the user to enter the student's name or number.
+    search = simpledialog.askstring(
+        "Update Student",
+        "Enter student name or student number:"
+    )
+
+    # Stops if the user cancels.
+    if search is None:
+        return
+    # Removes unnecessary spaces.
+    search = search.strip().lower()
+    # Searches for the selected student.
+    for student in students:
+        if (
+            search == student["code"].lower()
+            or search == student["name"].lower()
+        ):
+            # Asks for a new student name.
+            name = simpledialog.askstring(
+                "Update Student",
+                "Enter new student name:",
+                initialvalue=student["name"]
+            )
+            if name is None:
+                return
+            name = name.strip()
+
+            if not name or "," in name:
+                messagebox.showerror(
+                    "Invalid Name",
+                    "Please enter a valid name without commas."
+                )
+                return
+            # Asks for the new first coursework mark.
+            mark1 = simpledialog.askinteger(
+                "Update Student",
+                "Enter new coursework mark 1:",
+                initialvalue=student["mark1"],
+                minvalue=0,
+                maxvalue=20
+            )
+            if mark1 is None:
+                return
+
+            # Asks for the new second coursework mark.
+            mark2 = simpledialog.askinteger(
+                "Update Student",
+                "Enter new coursework mark 2:",
+                initialvalue=student["mark2"],
+                minvalue=0,
+                maxvalue=20
+            )
+            if mark2 is None:
+                return
+
+            # Asks for the new third coursework mark.
+            mark3 = simpledialog.askinteger(
+                "Update Student",
+                "Enter new coursework mark 3:",
+                initialvalue=student["mark3"],
+                minvalue=0,
+                maxvalue=20
+            )
+            if mark3 is None:
+                return
+            # Asks for the new examination mark.
+            exam = simpledialog.askinteger(
+                "Update Student",
+                "Enter new examination mark:",
+                initialvalue=student["exam"],
+                minvalue=0,
+                maxvalue=100
+            )
+            if exam is None:
+                return
+            # Updates the student's information.
+            student["name"] = name
+            student["mark1"] = mark1
+            student["mark2"] = mark2
+            student["mark3"] = mark3
+            student["exam"] = exam
+            # Saves the updated information to the text file.
+            saveStudents()
+            # Informs the user that the update was successful.
+            messagebox.showinfo(
+                "Success",
+                "Student record updated successfully!"
+            )
+
+            # Refreshes the student records.
+            viewAllStudents()
+            return
+
+    # Displays an error if the student cannot be found.
+    messagebox.showerror(
+        "Not Found",
+        "Student record could not be found."
+    )
+# -------------------
+# CREATE THE MAIN WINDOW
+# -----------------------
+
+# Creates the main Tkinter application window.
+root = tk.Tk()
+
+# Sets the application title.
+root.title("Student Manager")
+
+# Sets the dimensions of the window.
+root.geometry("950x650")
+
+# Sets the background colour.
+root.configure(bg="#171B2C")
+
+# Prevents the window from being resized.
+root.resizable(False, False)
+
+
+# ------------
+# APPLICATION TITLE
+# -------------------
+
+# Displays the main heading at the top of the window.
+title_label = tk.Label(
+    root,
+    text="STUDENT MANAGER",
+    font=("Arial", 25, "bold"),
+    bg="#171B2C",
+    fg="white"
+)
+
+title_label.pack(pady=15)
+
+
+# Displays a short description underneath the title.
+subtitle_label = tk.Label(
+    root,
+    text="Manage and analyse student academic records",
+    font=("Arial", 11),
+    bg="#171B2C",
+    fg="#AAB2CE"
+)
+subtitle_label.pack(pady=5)
+
+# --------------
+# MAIN CONTENT AREA
+# ------------------
+
+# Creates a frame to hold the menu buttons and output area.
+main_frame = tk.Frame(
+    root,
+    bg="#171B2C"
+)
+main_frame.pack(fill="both", expand=True, padx=20, pady=15)
+
+# -------
+# MENU FRAME
+# -----------
+
+# Creates a frame for the menu buttons.
+menu_frame = tk.Frame(
+    main_frame,
+    bg="#252C42",
+    width=260
+)
+menu_frame.pack(side="left", fill="y", padx=10)
+
+# Prevents the menu frame from changing its size automatically.
+menu_frame.pack_propagate(False)
+
+
+# Displays the menu heading.
+menu_title = tk.Label(
+    menu_frame,
+    text="MAIN MENU",
+    font=("Arial", 15, "bold"),
+    bg="#252C42",
+    fg="white"
+)
+menu_title.pack(pady=15)
+
+# ---------------
+# CREATE MENU BUTTONS
+# ---------------------
+
+# Stores the menu button information in a list.
+menu_options = [
+    ("1. View All Students", viewAllStudents),
+    ("2. View Individual Student", findStudent),
+    ("3. Highest Overall Mark", highestStudent),
+    ("4. Lowest Overall Mark", lowestStudent),
+    ("5. Sort Student Records", sortStudents),
+    ("6. Add Student Record", addStudent),
+    ("7. Delete Student Record", deleteStudent),
+    ("8. Update Student Record", updateStudent)
+]
+
+# Creates a button for each menu option.
+for text, command in menu_options:
+    button = tk.Button(
+        menu_frame,
+        text=text,
+        font=("Arial", 10, "bold"),
+        bg="#514A80",
+        fg="white",
+        width=27,
+        relief="flat",
+        command=command
+    )
+    # Displays each button inside the menu frame.
+    button.pack(pady=5)
+
+# --------
+# OUTPUT FRAME
+# --------------
+
+# Creates a frame for displaying student information.
+output_frame = tk.Frame(
+    main_frame,
+    bg="#252C42"
+)
+output_frame.pack(side="right", fill="both", expand=True, padx=10)
+
+
+# Displays a heading above the output area.
+output_title = tk.Label(
+    output_frame,
+    text="STUDENT RECORDS",
+    font=("Arial", 14, "bold"),
+    bg="#252C42",
+    fg="white"
+)
+output_title.pack(pady=10)
+
+
+# Creates a scrollbar for the student records.
+scrollbar = tk.Scrollbar(output_frame)
+scrollbar.pack(side="right", fill="y")
+
+# Creates a text box to display student information.
+output_box = tk.Text(
+    output_frame,
+    font=("Consolas", 10),
+    bg="#171B2C",
+    fg="white",
+    wrap="word",
+    yscrollcommand=scrollbar.set,
+    state="disabled"
+)
+
+output_box.pack(
+    side="left",
+    fill="both",
+    expand=True,
+    padx=10,
+    pady=10
+)
+
+# Connects the scrollbar to the output text box.
+scrollbar.config(command=output_box.yview)
+
+
+# ---------
+# QUIT BUTTON
+# -------------
+
+# Creates a button to close the application.
+quit_button = tk.Button(
+    root,
+    text="QUIT",
+    font=("Arial", 11, "bold"),
+    bg="#A34655",
+    fg="white",
+    width=15,
+    relief="flat",
+    command=root.destroy
+)
+
+quit_button.pack(pady=10)
+
+
+# ----------------
+# RUNNING THE APPLICATION
+# ------------------------
+
+# Loads all student records from the text file.
+loadStudents()
+
+# Displays all student records when the program first opens.
+viewAllStudents()
+
+# Keeps the Tkinter application running.
+root.mainloop()
